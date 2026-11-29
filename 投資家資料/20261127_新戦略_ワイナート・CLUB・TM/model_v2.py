@@ -33,6 +33,13 @@ INST = {y: inst_bal(f"{y}-09") for y in YRS}
 TM_INT = {y: (inst_bal(f"{y-1}-09") + INST[y]) / 2 * 0.03 for y in YRS}
 
 HQ = C.HQ; HQ_SAVE = 0.30; WINE_SYN = 0.011
+# ── 11/29 再修正：TM運営会社（BTM）の株主（2026/11/25 株主名簿・資本政策、12/15増資・2月末P3払込後）
+#    甲側：ワイン・ラ・ターブル1,300株（中野49%）＋P3 700株＋中野個人33株＝2,033株（81.3%）
+#    外部：L&C（田角様）134・池上様66・城戸様66・小林様67・見原様67・新規1名67＝467株（18.7%）。交換の義務はない
+BTM_SH = dict(latable=1300, p3=700, nakano=33)
+BTM_EXT = 467
+BTM_TOTAL = sum(BTM_SH.values()) + BTM_EXT
+TM_OWN = sum(BTM_SH.values()) / BTM_TOTAL            # 0.813：外部株主は交換に応じない前提
 # ── 11/29 修正②（同日再修正）：オーベルジュの企画・マネジメントフィー 1施設1億円（保守的）。
 #    開業の1年前の期に計上（29/9期〜各1億円）、直接費10%（仮置き）。
 #    開発資金は投資家に依頼するため、WineBankの投下資本・借入には含めない。運営損益・分譲益はベース外。
@@ -58,8 +65,10 @@ def row(y):
     rev = wb_r + cl_r + wi_r + tm_r + af_r
     op = wb_o + cl_o + wi_o + tm_o + syn + af_o
     pre = op - C.WB_NONOP[y] - TM_INT[y]
-    return dict(wb_r=wb_r, wb_o=wb_o, cl_r=cl_r, cl_o=cl_o, wi_r=wi_r, wi_o=wi_o, tm_r=tm_r, tm_o=tm_o, af_r=af_r, af_o=af_o,
-                syn=syn, rev=rev, op=op, pre=pre, ni=pre * (1 - TAX))
+    nci = (tm_o - TM_INT[y]) * (1 - TAX) * (1 - TM_OWN)       # TM外部株主（18.7%）の持分
+    ni = pre * (1 - TAX) - nci
+    return dict(nci=nci,wb_r=wb_r, wb_o=wb_o, cl_r=cl_r, cl_o=cl_o, wi_r=wi_r, wi_o=wi_o, tm_r=tm_r, tm_o=tm_o, af_r=af_r, af_o=af_o,
+                syn=syn, rev=rev, op=op, pre=pre, ni=ni)
 P = {y: row(y) for y in YRS}
 SN = {k: [P[y][k] for y in YRS] for k in P[2027]}
 
@@ -69,16 +78,24 @@ TM_EBITDA31 = 3.978        # FY2031（2031/4〜2032/3）ブラッスリーEBITDA
 INST_31 = inst_bal("2032-03") / 100
 DEPOSIT = 0.39 * 9
 ADD_DEBT = 3.4
-TM_V = (TM_EBITDA31 * 5 - INST_31 + DEPOSIT - ADD_DEBT) / (1 + RATE) ** 5
-BUY = (1300 + 700) * 10 / 1e4 + 200 * 16 / 1e4
-PX = round((WB_PRE + TM_V - BUY) / SH0 * 1e4)
+TM_V100 = (TM_EBITDA31 * 5 - INST_31 + DEPOSIT - ADD_DEBT) / (1 + RATE) ** 5    # 100%の評価（割戻し）
+TM_V = TM_V100 * TM_OWN                                                          # 甲側81.3%分
+TM_V_LAST = sum(BTM_SH.values()) * 16 / 1e4                                      # 直近の第三者価格16万円×2,033株
+# 甲側株式の対価（株式交付でWineBank株を割当）：ラ・ターブル・P3は1株10万円、中野個人は取得価格15万円
+BUY = (BTM_SH["latable"] + BTM_SH["p3"]) * 10 / 1e4 + BTM_SH["nakano"] * 15 / 1e4
+PRE_LO, PRE_HI = WB_PRE + TM_V - BUY, WB_PRE + TM_V_LAST - BUY
+PX = 47                   # 1株47万円（中野決定。上の2つの評価のレンジ 46〜47万円の上限）
 PRE = PX * SH0 / 1e4
-RAISE = 2.0               # 11/29 修正①：TM版の増資は最大2億円
+RAISE = 1.5               # 現金の増資（TMの出店資金）
+XCH_SH = round(BUY * 1e4 / PX)                         # 株式交付で発行する新株
+CASH_SH = round(RAISE * 1e4 / PX)
+TOT_SH = SH0 + XCH_SH + CASH_SH
+POST = PX * TOT_SH / 1e4
 def rnd(raise_=RAISE, ni=None):
-    new = round(raise_ * 1e4 / PX); post = PX * (SH0 + new) / 1e4; own = new / (SH0 + new)
+    own = CASH_SH / TOT_SH
     ni = SN["ni"][4] if ni is None else ni
     mc = ni / 100 * 20; mult = mc * own / raise_
-    return dict(new=new, post=post, own=own, mc=mc, mult=mult, irr=mult ** (1 / 4.5) - 1)
+    return dict(new=CASH_SH, xch=XCH_SH, post=POST, own=own, mc=mc, mult=mult, irr=mult ** (1 / 4.5) - 1)
 N5 = rnd()
 
 # ── ワインを売る事業から見た比較（仮定は青字でExcelに出す）
@@ -89,8 +106,8 @@ CUST = dict(
            own_op=5.56, own_share=0.64),
     t=dict(name="ティエリーマルクス（9店・成熟時）", visits=9 * 460e6 / 6800, rpt=2.0, share=0.10, conv=0.01, gp=10.0,
            sales=9 * 460.0, bev=0.37, wine=0.60, cost=0.30, margin=0.15,
-           capital=2.0, capital_note="WineBankの追加資金は今回の増資で最大2億円（総投資は9店で約22億円、うち家主の分割払い12.5億円）",
-           own_op=3.3, own_share=1.0),
+           capital=3.55, capital_note="現金の増資1.5億円＋株式交付2.05億円（総投資は9店で約22億円、うち家主の分割払い12.5億円）",
+           own_op=3.3, own_share=0.813),
     w=dict(name="ワイナート（現状）", subs=1100, web_ref=2400 * 12, conv_sub=0.05, conv_web=0.005, gp=5.0,
            capital=0.27, capital_note="承継対価150万円＋1年目の赤字1,080万円＋Web立上げ370万円の一部",
            ec_gp=None))
@@ -107,6 +124,6 @@ CR = {k: cust_calc(v) for k, v in CUST.items()}
 if __name__ == "__main__":
     for k in ("rev", "op", "ni", "tm_r", "tm_o", "wi_r", "wi_o", "af_r"): print(k, [round(v, 1) for v in SN[k]])
     print("WIN_BASE", {y: round(v,1) for y,v in WIN_BASE.items()}, "ratio", {y: round(SN["wi_r"][i]/WIN_BASE[y],2) for i,y in enumerate(YRS)})
-    print("INST", {y: round(v) for y, v in INST.items()}, "INST_31", round(INST_31, 2), "TM_V", round(TM_V, 2), "PX", PX, "PRE", PRE, N5)
+    print("TM_OWN", round(TM_OWN,4), "TM_V", round(TM_V, 2), "TM_V_LAST", TM_V_LAST, "BUY", BUY, "PRE range", round(PRE_LO,2), round(PRE_HI,2), "PX", PX, "PRE", PRE, "XCH", XCH_SH, "CASH", CASH_SH, "POST", POST, N5)
     for k, v in CR.items(): print(k, {a: round(b, 1) for a, b in v.items()})
     print("AB", {y: (round(AB_R[y]), round(AB_O[y] - AB_G[y]), round(AB_G[y])) for y in YRS})
