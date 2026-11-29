@@ -33,9 +33,10 @@ INST = {y: inst_bal(f"{y}-09") for y in YRS}
 TM_INT = {y: (inst_bal(f"{y-1}-09") + INST[y]) / 2 * 0.03 for y in YRS}
 
 HQ = C.HQ; HQ_SAVE = 0.30; WINE_SYN = 0.011
-# ── 11/29 修正②：オーベルジュのコンサルフィー 1施設1億円（保守的）。開業年度に計上、直接費10%（仮置き）。
+# ── 11/29 修正②（同日再修正）：オーベルジュの企画・マネジメントフィー 1施設1億円（保守的）。
+#    開業の1年前の期に計上（29/9期〜各1億円）、直接費10%（仮置き）。
 #    開発資金は投資家に依頼するため、WineBankの投下資本・借入には含めない。運営損益・分譲益はベース外。
-AUB_OPEN = {2030: 1, 2031: 1}          # 余市 2030/7、軽井沢or熱海 2031/7（京都or箱根 2032/3 は32/9期）
+AUB_OPEN = {2029: 1, 2030: 1, 2031: 1}  # 余市（2030/7開業）→29/9期、軽井沢or熱海（2031/7）→30/9期、京都or箱根（2032/3）→31/9期
 AUB_FEE = 100.0; AUB_COST = 0.10
 AF_R = {y: AUB_OPEN.get(y, 0) * AUB_FEE for y in YRS}
 AF_O = {y: AF_R[y] * (1 - AUB_COST) for y in YRS}
@@ -84,7 +85,7 @@ N5 = rnd()
 CUST = dict(
     q=dict(name="カンテサンス（1店）", visits=14000, rpt=2.0, share=1.0, conv=0.03, gp=30.0,
            sales=1015.0, bev=0.25, wine=0.80, cost=0.30, margin=0.15,
-           capital=40.0, capital_note="取得資金30億円（LBO15億円＋増資15億円）＋アーンアウト最大6.8億円",
+           capital=36.0, capital_note="取得資金30億円（LBO15億円＋増資15億円）＋アーンアウト等",
            own_op=5.56, own_share=0.64),
     t=dict(name="ティエリーマルクス（9店・成熟時）", visits=9 * 460e6 / 6800, rpt=2.0, share=0.10, conv=0.01, gp=10.0,
            sales=9 * 460.0, bev=0.37, wine=0.60, cost=0.30, margin=0.15,
