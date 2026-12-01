@@ -17,11 +17,18 @@ SN = V.SN
 SG = {s_["name"]: s_ for s_ in M["segments"]}
 AP, RS = SG["アピシウス"], SG["レストラン運営"]
 VAL = M["valuation"]
+# 2026/12/1 中野指示：アピシウスの営業利益（12月決算、億円）。2031年12月期は2030年12月期と同額で仮置き
+AP_OP_CY = {2026: 1.2, 2027: 1.3, 2028: 1.7, 2029: 2.0, 2030: 2.5, 2031: 2.5}
+# WineBank決算期（Y年9月期）＝前年12月期の3か月分＋当年12月期の9か月分
+AP = dict(AP); AP["op"] = [(AP_OP_CY[y - 1] * 3 / 12 + AP_OP_CY[y] * 9 / 12) * 100 for y in range(2027, 2032)]
+# アピシウス持分の評価（シンプル版と同じ式）：2026年12月期の営業利益×6.2倍（カンテサンスの取得倍率）×70%＋純資産5.18億円×70%
+AP_VAL = AP_OP_CY[2026] * 6.2 * 0.70 + VAL["apicius_nav"]
+REST_VAL = VAL["reorg"]["rest"]
 TAX = 0.34
 G_REV = [SN["rev"][i] + AP["rev"][i] + RS["rev"][i] for i in range(5)]
 G_OP = [SN["op"][i] + AP["op"][i] + RS["op"][i] for i in range(5)]
 G_NI = [SN["ni"][i] + (AP["op"][i] * 0.70 + RS["op"][i] * 0.60) * (1 - TAX) for i in range(5)]
-AGG = VAL["reorg"]["apicius"] + VAL["reorg"]["rest"]
+AGG = AP_VAL + REST_VAL
 AGG_SH = round(AGG * 1e4 / V.PX)
 PRE1 = V.PRE + AGG
 POST1 = V.POST + AGG
@@ -45,7 +52,8 @@ styles[(3, None)] = dict(fill=NAVY2, color=WHITE, bold=True)
 styles[(3, 0)] = dict(fill=NAVY2, color=WHITE, bold=True, align=PP_ALIGN.LEFT)
 table(s, 0.40, 1.44, [2.90, 0.68, 0.68, 0.68, 0.68], [0.36] + [0.30] * 3, rows, size=7.5, styles=styles)
 tb(s, 0.40, 2.74, 5.62, 0.50,
-   "いずれも中野個人等が保有し、現在WineBankとの資本関係はない。レストラン運営は営業利益1億円で横ばいと置いた。"
+   "いずれも中野個人等が保有し、現在WineBankとの資本関係はない。アピシウスの営業利益は12月期で1.2（2026年）→1.3→1.7→2.0→2.5億円（2030年）を月割りで組替え。"
+   "レストラン運営は営業利益1億円で横ばいと置いた。"
    "ティエリーマルクスは、アピシウス株主の持分81.3%を株式交付で取得し、今回の計画（連結子会社）に含めている。", size=6.3, color=GREY, space=1.15)
 tb(s, 6.25, 1.22, 3.35, 0.20, "合流した場合の規模（億円）", size=9, bold=True, color=NAVY2)
 rows = [["", "今回の計画", "合流した場合"],
@@ -92,7 +100,7 @@ tb(s, 0.40, 2.22, 9.20, 0.40,
 rows = [["今回のプレバリュー（案）", "② リカバリープラン", "① グループ全体"],
         ["プレバリュー", f"{V.PRE:.1f}億円", f"{PRE1:.1f}億円"],
         ["内訳", f"WineBank単体{V.WB_PRE:.1f}（前回ポストと同評価）＋ティエリーマルクス持分{V.PRE - V.WB_PRE:.1f}",
-         f"②＋集約する持分{AGG:.1f}（アピシウス{VAL['reorg']['apicius']:.1f}・レストラン{VAL['reorg']['rest']:.1f}）"],
+         f"②＋集約する持分{AGG:.1f}（アピシウス{AP_VAL:.1f}・レストラン{REST_VAL:.1f}）"],
         [f"1株価格（前回45万円）", f"{V.PX}万円（{V.PX/45:.2f}倍）", "同じ（集約する持分の対価として新株を発行）"],
         ["ポストバリュー", f"{V.POST:.1f}億円（現金{V.RAISE:.1f}億円＋株式交付{V.BUY:.2f}億円）", f"{POST1:.1f}億円"],
         ["投資倍率（PER20倍で上場時）", f"{mult(SN['ni'][4], V.TOT_SH):.1f}倍", f"{mult(G_NI[4], TOT1):.1f}倍"]]
