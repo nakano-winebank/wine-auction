@@ -60,50 +60,47 @@ tb(s, LX + 0.12, 3.35, LW - 0.20, 1.40,
     [("承継対価150万円。1年目▲1,080万円→2年目±0", {"b": True})]], size=7.2, color=NAVY, space=1.2)
 
 CX, CW = 3.40, 3.30
-head(CX, 1.20, CW, "ブラッスリーの売上と営業利益（億円）")
+head(CX, 1.20, CW, "ブラッスリーの売上高と営業利益（億円）")
 cd = CategoryChartData()
-cd.categories = ["2026年度", "2027年度", "2028年度", "2029年度", "2030年度"]
-cd.add_series("売上高", [v / 100 for v in SN["tm_r"]]); cd.add_series("営業利益", [v / 100 for v in SN["tm_o"]])
+cd.categories = ["27/9期", "28/9期", "29/9期", "30/9期", "31/9期"]
+cd.add_series("売上高", [round(v / 100) for v in SN["tm_r"]]); cd.add_series("営業利益", [round(v / 100, 1) for v in SN["tm_o"]])
 ch = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, I(CX), I(1.40), I(CW), I(2.25), cd).chart
 ch.has_legend = True; ch.legend.position = XL_LEGEND_POSITION.TOP; ch.legend.include_in_layout = False
 ch.legend.font.size = Pt(7); ch.font.size = Pt(7); ch.font.name = F
 va = ch.value_axis; va.visible = False; va.has_major_gridlines = False; va.minimum_scale = 0
 ch.category_axis.tick_labels.font.size = Pt(7); ch.category_axis.has_major_gridlines = False
 pl = ch.plots[0]; pl.gap_width = 60; pl.overlap = -10
-for ser, col in zip(pl.series, (NAVY2, COPPER)):
+for ser, col, nf in zip(pl.series, (NAVY2, COPPER), ('0', '0.0')):
     ser.format.fill.solid(); ser.format.fill.fore_color.rgb = RGBColor.from_string(col)
-    ser.data_labels.show_value = True; ser.data_labels.number_format = '0.0'; ser.data_labels.number_format_is_linked = False
+    ser.data_labels.show_value = True; ser.data_labels.number_format = nf; ser.data_labels.number_format_is_linked = False
     ser.data_labels.font.size = Pt(6.5); ser.data_labels.position = XL_LABEL_POSITION.OUTSIDE_END
 chart_font(ch)
 by = 3.72
-for i, (lab, big, sub) in enumerate([("店舗数（期末）", f"1→{V.STORES[2031]:.0f}店", "2032年3月に9店"),
-                                       ("2030年度の売上高", f"{SN['tm_r'][4]/100:.1f}億円", f"営業利益 {SN['tm_o'][4]/100:.1f}億円")]):
+for i, (lab, big, sub) in enumerate([("店舗数（27/9期→31/9期）", f"1→{V.STORES[2031]:.0f}店", "2032年3月に9店"),
+                                       ("31/9期の売上高", f"{SN['tm_r'][4]/100:.0f}億円", f"営業利益 {SN['tm_o'][4]/100:.1f}億円")]):
     bx = CX + i * (CW / 2 + 0.03); bw = CW / 2 - 0.03
     rect(s, bx, by, bw, 0.72, fill="F4F1EE")
     tb(s, bx + 0.05, by + 0.04, bw - 0.1, 0.66, [[(lab, {"sz": 6.5, "c": GREY})],
                                               [(big, {"sz": 15, "b": True, "c": COPPER if i else NAVY2})],
                                               [(sub, {"sz": 6.5, "c": BLACK})]], align=PP_ALIGN.CENTER)
 tb(s, CX, 4.50, CW, 0.55, "六本木 → 札幌（2028年10月）→ 大阪・首都圏（2029年）→ 年2店ペースで9店。店舗の営業利益率は7〜10%、"
-   "本部費控除後の営業利益率は約8%（2031年度）。出店地は1号店以外は仮置き。", size=6, color=GREY, space=1.1)
+   "本部費控除後の営業利益率は約8%（32/9期）。出店地は1号店以外は仮置き。売上高は1億円単位、営業利益は0.1億円単位。", size=6, color=GREY, space=1.1)
 
 RX, RW = 6.90, 2.70
-head(RX, 1.20, RW, "この2つを選ぶ理由")
-facts = [("ミシュラン累計7つ星のブランド", "ティエリー・マルクス氏はパリで2つ星を獲得したシェフ。TBS社とのブランド使用契約（全店共通）はWineBankが締結済み"),
-         ("属人性が低く、仕組みで伸ばせる", "標準化された業態・メニュー・本部の仕組みで出店する。シェフ本人が厨房に立つ前提ではない。カギは良い物件"),
-         ("ワインの出口になる", "飲料は売上の約37%。9店でワイン売上は年約9億円。WineBankの直輸入とCLUB・ワインマイルの使い先に"),
-         ("ワイン好きに直接届く", "ワイナートの読者は最初から「ワインにお金を使う人」。日本ワインECで、生産者と読者を直接つなぐ")]
-fy = 1.42; fh = 0.88
-for k, (h1, body) in enumerate(facts):
-    y = fy + k * (fh + 0.05)
-    rect(s, RX, y, RW, fh, fill=WHITE, line=LINE); rect(s, RX, y, 0.05, fh, fill=COPPER)
-    tb(s, RX + 0.12, y + 0.05, RW - 0.17, fh - 0.08, [[(h1, {"sz": 9, "b": True, "c": NAVY2})], [(body, {"sz": 7.1, "c": BLACK})]], space=1.15)
+IMG = os.path.join(HERE, "img")
+head(RX, 1.20, RW, "ブラッスリー ティエリーマルクス")
+s.shapes.add_picture(os.path.join(IMG, "tm_brasserie.jpg"), I(RX), I(1.42), I(RW), I(RW / 1.6))
+tb(s, RX, 1.42 + RW / 1.6 + 0.03, RW, 0.16, "料理とワインを、朝からディナーまで（イメージ）", size=6, color=GREY)
+head(RX, 3.32, RW, "ワイナート（ワイン専門誌）")
+s.shapes.add_picture(os.path.join(IMG, "winart_spreads.jpg"), I(RX), I(3.54), I(RW), I(RW * 642 / 1822))
+tb(s, RX, 3.54 + RW * 642 / 1822 + 0.03, RW, 0.16, "誌面の例（媒体資料より）", size=6, color=GREY)
 tb(s, 0.40, 5.12, 6.3, 0.14, "出所：ブラッスリーはフレンチイノベーティブHD 5か年計画（2026/11/29、3月決算をWineBank決算期に月割りで組替え）。ワイナートは取締役会報告。",
    size=5.5, color=GREY)
 s.notes_slide.notes_text_frame.text = "2026/12/1 リカバリープラン：p.40「カンテサンスとは」の差し替え。"
 
 # ═══════════ p.41 取得のスキームと資金計画 ═══════════
 s = new_slide("ティエリーマルクス・ワイナートの取得スキームと資金計画",
-              "借入・保証なし。ティエリーマルクスは株式交付で81.3%を取得し、今回の現金の増資は出店資金に充てる", band_size=11.5)
+              "ティエリーマルクスは株式交付で81.3%を取得し、今回の現金の増資は出店資金に充てる", band_size=11.5)
 tb(s, 0.40, 1.22, 5.70, 0.20, "取得と資金の出し手", size=9, bold=True, color=NAVY2)
 rows = [["時期", "内容・金額", "資金の出し手"],
         ["2027年3月まで\n（ティエリーマルクス）", f"運営会社のアピシウス株主の持分\n81.3%を取得（{V.BUY:.2f}億円）",
@@ -133,13 +130,16 @@ table(s, 6.30, 1.44, [1.30, 0.90, 1.10], [0.26, 0.40, 0.40, 0.46], rows, size=7.
 tb(s, 6.30, 3.02, 3.30, 0.40, "外部株主は既に投資が決まっており、交換の義務はない。計画は外部株主が残る前提（TMの利益の18.7%は少数株主）で作成。",
    size=6.3, color=GREY, space=1.15)
 
-callout(s, 0.40, 3.72, 4.50, 0.84, "借入・保証・期限がない",
-        "LBOローン・連帯保証・アーンアウト・年末の決済期限はない。出店は1号店の実績を見て判断する段階制で、"
-        "1店ごとに投資を区切れる。")
-callout(s, 5.10, 3.72, 4.50, 0.84, "関連当事者取引の手続き",
-        "アピシウス株主の持分には中野の関係分が含まれるため、中野を除く取締役会で承認し、交付比率は第三者が算定する。"
-        "対価はWineBank株式で、現金は外に出ない。")
-tb(s, 0.40, 4.64, 9.20, 0.50,
+facts = [("ミシュラン累計7つ星のブランド", "ティエリー・マルクス氏はパリで2つ星を獲得したシェフ。TBS社とのブランド使用契約（全店共通）はWineBankが締結済み"),
+         ("属人性が低く、仕組みで伸ばせる", "標準化された業態・メニュー・本部の仕組みで出店する。シェフ本人が厨房に立つ前提ではない。カギは良い物件"),
+         ("ワインの出口になる", "飲料は売上の約37%。9店でワイン売上は年約9億円。WineBankの直輸入とCLUB・ワインマイルの使い先に"),
+         ("ワイン好きに直接届く", "ワイナートの読者は最初から「ワインにお金を使う人」。日本ワインECで、生産者と読者を直接つなぐ")]
+tb(s, 0.40, 3.66, 9.20, 0.20, "この2つを選ぶ理由", size=9, bold=True, color=NAVY2)
+for k, (h1, body) in enumerate(facts):
+    x = 0.40 + k * 2.32; w = 2.24
+    rect(s, x, 3.88, w, 0.80, fill=WHITE, line=LINE); rect(s, x, 3.88, 0.05, 0.80, fill=COPPER)
+    tb(s, x + 0.12, 3.92, w - 0.17, 0.74, [[(h1, {"sz": 8.5, "b": True, "c": NAVY2})], [(body, {"sz": 6.6, "c": BLACK})]], space=1.12)
+tb(s, 0.40, 4.76, 9.20, 0.40,
    "ティエリーマルクスの出店費用は事業収支統合モデル（2026/10）の初期投資（内装1.94億円・保証金0.39億円・開業費等）。"
    "株式交付の対価は、アピシウス株主の取得価格を基に算定（1株10万〜15万円）。取得の手続き（株式交付・現物出資）は弁護士・税理士と確定する。",
    size=6.2, color=GREY, space=1.15)
