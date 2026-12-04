@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 """ティエリーマルクス事業 5か年事業計画（2027/4〜2032/3・60か月、季節変動・店舗数入り）2026/12/2 戸髙さんダブルチェック用
+＜地方店前提版 2026/12/02＞2号店以降は料理単価85%・ワイン単価70%・席数増で売上同額、内装・保証金は横ばい（デベロッパー負担）、
+賃料×0.7・人件費×0.8、差額を予備費として計上し経費総額は横ばい（売上下落時のバッファー）。
 
   ① ブラッスリー ティエリーマルクス 9店（株式会社Brasserie Thierry Marx。WineBankの持分81.3%）
   ② オーベルジュ ティエリーマルクス 3施設の企画・マネジメントフィー（開発資金・分譲・運営は投資家SPC側。施設の収支は【参考】シート）
@@ -212,6 +214,18 @@ for key, lab, a, b, c_ in VAR:
         x = ws.cell(row=I.r, column=3 + j, value=v); x.font = F_IN; x.fill = FL_Y; x.number_format = PC; x.border = BOX
     RATE[key] = [f"'前提条件'!${CL(3+j)}${I.r}" for j in range(3)]
     I.r += 1
+I.head("■ ① ブラッスリー 地方店の前提（出店計画シートで地方=1の店に適用）")
+I.add("loc_food", "料理単価（六本木比）", 0.85, PC, "戸髙さんご指摘：地方は客単価が下がる")
+I.add("loc_drink", "ワイン・飲料単価（六本木比）", 0.70, PC)
+I.add("food_mix", "料理の売上構成比（六本木）", 0.65, PC, "料理65%：飲料35%（統合モデル）")
+I.add("loc_px", "地方店の客単価（六本木比）", f"={I.ref['food_mix']}*{I.ref['loc_food']}+(1-{I.ref['food_mix']})*{I.ref['loc_drink']}", PC, "＝65%×85%＋35%×70%", formula=True)
+I.add("seats0", "席数（六本木）", 123, M0, "2026/8/3提出P&L")
+I.add("loc_seats", "地方店の席数（売上を六本木と同額にする席数）", f"=ROUNDUP({I.ref['seats0']}/{I.ref['loc_px']},0)", M0,
+      "売上高は六本木と同額。面積は増えるが内装費・保証金の総額は横ばい（増加分はデベロッパー負担）", formula=True)
+I.add("loc_rent", "賃料（六本木比）", 0.70, PC, "固定家賃・歩合家賃とも7掛け")
+I.add("loc_lab", "人件費（六本木比）", 0.80, PC, "人件費率×0.8（地方の賃金水準）")
+I.add("loc_sales", "地方店の満年度売上（六本木比）", 1.00, PC, "12/4：感応度用。初期値100%（席数増で六本木と同額）。例：80%＝3.68億円、60%≒2.76億円（ひらまつ平均レストラン売上 約2.7億円）")
+I.add("loc_res", "差額を予備費として計上（1=する／0=しない）", 1, M0, "1：賃料・人件費の差額を予備費に置き、経費総額を六本木並みに据え置く（売上下落時のバッファー）")
 I.head("■ ① ブラッスリー 家賃・初期投資・分割払い")
 I.add("rent_m", "地代家賃（固定）月額", 2.22, MM)
 I.add("pct_rate", "歩合家賃率", 0.07, PC)
@@ -246,8 +260,8 @@ I.head("■ ③ 資金（株式会社Brasserie Thierry Marx）")
 I.add("cash0", "期首現金残高（2027年4月初）", 111.4, MM, "【要確認】払込資本146.4（12/15増資・2月末P3払込後）−DES 35.0。開業前の支出を控除した2027年3月末残高に差し替え")
 I.add("eq_month", "WineBankからの資金 実行月", dt.date(2027, 4, 1), DT, "WineBankの現金増資1.5億円（2027年3月末）を出店資金に充当")
 I.add("eq_amt", "WineBankからの資金 金額", 150.0, MM, "【要確定】増資か貸付か")
-I.add("ln_month", "追加借入 実行月", dt.date(2029, 7, 1), DT, "【仮置き】3号店（大阪）の出店時")
-I.add("ln_amt", "追加借入 金額", 0.0, MM, "初期値0：この前提では最低月末残高 約68百万円（2029/12）で資金は回る。期首現金が想定より少ない場合に入力（バリュエーションでは保守的に3.4億円を控除）")
+I.add("ln_month", "追加借入 実行月", dt.date(2029, 7, 1), DT, "3号店（大阪）の出店時")
+I.add("ln_amt", "追加借入 金額", 100.0, MM, "12/4：ワイン・美術品在庫（1号店50・2号店以降10）を戻すと2029/12に▲11.9となるため1億円。最低月末残高 25.7（2028/10）。バリュエーションでは保守的に3.4億円を控除")
 I.add("ln_rate", "追加借入 金利（年）", 0.020, PC, "【仮置き】計画期間中は返済据置")
 I.add("inst_rate", "家主の分割払い 金利（年）", 0.030, PC, "分割払いの月初残高×3%÷12（リカバリープランの前提）")
 I.add("own", "WineBankの持分", 0.8132, PC, "アピシウス株主の2,033株（81.3%）を株式交付で取得。外部株主18.7%は交換義務なし・残る前提")
@@ -261,7 +275,7 @@ wo.sheet_view.showGridLines = False
 band(wo, 1, "出店計画（① ブラッスリー 9店／② オーベルジュ 3施設）", 13)
 wo["A2"] = "青字＝入力。開業年月・テラス有無・ブーランジェリー併設（1/0）を変えると全シートが連動。地名は仮置き。"
 wo["A2"].font = F_NT
-heads = ["No", "店舗名（仮）", "開業年月", "月番号", "会計年度", "契約金", "初期投資計", "償却対象", "分割対象", "開業時現金支出", "テラス", "ブーランジェリー\n併設(1/0)"]
+heads = ["No", "店舗名（仮）", "開業年月", "月番号", "会計年度", "契約金", "初期投資計", "償却対象", "分割対象", "開業時現金支出", "テラス", "ブーランジェリー\n併設(1/0)", "地方\n(1/0)", "ワイン・\n美術品在庫"]
 for j, h in enumerate(heads):
     c = wo.cell(row=4, column=1 + j, value=h); c.font = F_TH; c.fill = FL_T; c.border = BOX
     c.alignment = Alignment(horizontal="center", wrap_text=True)
@@ -280,22 +294,28 @@ for i, (no, name, d, fee, ter) in enumerate(BSTORES):
     wo.cell(row=r, column=4, value=mnum(f"C{r}", P['start']))
     wo.cell(row=r, column=5, value=f'="FY"&IF(MONTH(C{r})>=4,YEAR(C{r}),YEAR(C{r})-1)')
     x = wo.cell(row=r, column=6, value=fee); x.font = F_IN; x.fill = FL_Y; x.number_format = MM
-    wo.cell(row=r, column=7, value=f"=F{r}+{P['inv_body']}+{P['inv_prep']}+{P['inv_dep']}").number_format = MM
-    wo.cell(row=r, column=8, value=f"=G{r}-{P['inv_dep']}").number_format = MM
+    wo.cell(row=r, column=7, value=f"=F{r}+{P['inv_body']}+{P['inv_prep']}+{P['inv_dep']}+N{r}").number_format = MM
+    wo.cell(row=r, column=8, value=f"=G{r}-{P['inv_dep']}-N{r}").number_format = MM
     wo.cell(row=r, column=9, value=f"={P['inst_int']}+{P['inst_dep']}").number_format = MM
     wo.cell(row=r, column=10, value=f"=G{r}-I{r}").number_format = MM
     x = wo.cell(row=r, column=11, value=ter); x.font = F_IN; x.fill = FL_Y; x.alignment = Alignment(horizontal="center")
     x = wo.cell(row=r, column=12, value=0); x.font = F_IN; x.fill = FL_Y; x.alignment = Alignment(horizontal="center")
-    for cc in range(1, 13):
+    x = wo.cell(row=r, column=13, value=0 if no == 1 else 1); x.font = F_IN; x.fill = FL_Y; x.alignment = Alignment(horizontal="center")
+    x = wo.cell(row=r, column=14, value=50.0 if no == 1 else 10.0); x.font = F_IN; x.fill = FL_Y; x.number_format = MM
+    for cc in range(1, 15):
         wo.cell(row=r, column=cc).border = BOX
         if wo.cell(row=r, column=cc).font != F_IN:
             wo.cell(row=r, column=cc).font = F_BK
     BREF.append(dict(name=name, om=f"'出店計画'!$D${r}", dep=f"'出店計画'!$H${r}", cash=f"'出店計画'!$J${r}",
-                     ter=f"'出店計画'!$K${r}", bak=f"'出店計画'!$L${r}"))
+                     ter=f"'出店計画'!$K${r}", bak=f"'出店計画'!$L${r}", loc=f"'出店計画'!$M${r}"))
 wo["A15"] = "契約金：1〜3号店 各1,000万円、4号店以降 各500万円。2032年1月・3月開業の2店はFY2031末の数か月のみ計上。"
 wo["A15"].font = F_NT
 wo["A16"] = "ブーランジェリー併設：1を入れた店舗に、月商1,000万円（満年度）・EBITDA率19.3%・内装4,000万＋保証金1,000万＋オープンコスト500万のブーランジェリーを同時開業で追加。"
 wo["A16"].font = F_NT
+wo["A17"] = "地方(1/0)：1の店は料理単価85%・ワイン単価70%・席数増で売上は六本木と同額、賃料×0.7・人件費×0.8、差額は予備費（前提条件シート）。初期値は2号店以降すべて1。"
+wo["A17"].font = F_NT
+wo["A18"] = "ワイン・美術品在庫（12/4 戸髙さんご指摘で復活）：10/29版どおり1号店5,000万円、2号店以降1,000万円。開業時の現金支出に含め、償却しない（在庫・美術品として資産計上）。"
+wo["A18"].font = F_NT
 
 r = 19
 sec(wo, r, "■ ② オーベルジュ（開発資金は投資家。WineBankグループは企画・マネジメントフィー1施設1億円を、開業の1年前のWineBank決算期に計上）", 13)
@@ -325,7 +345,7 @@ for i, (no, name, d, sh) in enumerate(AUB):
     AOPEN[sh] = (f"'出店計画'!$D${rr}", name)
 wo.cell(row=r + 6, column=1, value="※ フィー計上期間＝開業月を含むWineBank決算期（10月〜翌9月）の1つ前の期。余市（2030/7開業）→2028/10〜2029/9（29/9期）、軽井沢or熱海→30/9期、京都or箱根→31/9期。").font = F_NT
 wo.cell(row=r + 5, column=1, value="※ A3は「2032年開業」を5か年（〜2032年3月）に収めるため2032年3月開業とした（京都は春の繁忙期の入口）。夏開業とする場合は計画期間外になる。").font = F_RD
-for c, w in zip("ABCDEFGHIJKL", [5, 22, 10, 8, 9, 9, 11, 10, 10, 13, 7, 12]):
+for c, w in zip("ABCDEFGHIJKLM", [5, 22, 10, 8, 9, 9, 11, 10, 10, 13, 7, 12, 7]):
     wo.column_dimensions[c].width = w
 
 
@@ -565,8 +585,14 @@ def ro(key, i): return BLK[key][0] + i
 block("n", "■ 営業月数", lambda c, i, s: f"=IF({c}${BK}>={s['om']},{c}${BK}-{s['om']}+1,0)", M0)
 block("y", "■ 運営年次（0=未開業／1／2／3=3年目以降）", lambda c, i, s: f"=IF({c}{ro('n',i)}=0,0,IF({c}{ro('n',i)}<=12,1,IF({c}{ro('n',i)}<=24,2,3)))", M0)
 block("rev", "■ ブラッスリー売上（満年度÷12×立上り×季節）", lambda c, i, s: (f"=IF({c}{ro('y',i)}=0,0,{REVF}/12*INDEX({RAMP},{c}{ro('y',i)})"
-                                                                     f"*IF({s['ter']}=\"有\",INDEX({TERR_F},MONTH({c}$3)),INDEX({NOTERR_F},MONTH({c}$3))))"))
-block("pct", "■ 歩合家賃", lambda c, i, s: f"=IF({c}{ro('y',i)}=0,0,MAX(0,{c}{ro('rev',i)}-{P['pct_thr']}/12)*{P['pct_rate']})")
+                                                                     f"*IF({s['ter']}=\"有\",INDEX({TERR_F},MONTH({c}$3)),INDEX({NOTERR_F},MONTH({c}$3)))*IF({s['loc']}=1,{P['loc_sales']},1))"))
+block("pct", "■ 歩合家賃（地方店は×賃料係数）", lambda c, i, s: f"=IF({c}{ro('y',i)}=0,0,MAX(0,{c}{ro('rev',i)}-{P['pct_thr']}/12)*{P['pct_rate']}*IF({s['loc']}=1,{P['loc_rent']},1))")
+LABR = f"{RATE['labor'][0]}:{RATE['labor'][2].split('!')[1]}"
+block("rnt", "■ 地代家賃（固定・地方店は×賃料係数）", lambda c, i, s: f"=IF({c}{ro('y',i)}=0,0,{P['rent_m']}*IF({s['loc']}=1,{P['loc_rent']},1))")
+block("lab", "■ 人件費（運営年次の人件費率・地方店は×人件費係数）", lambda c, i, s: f"=IF({c}{ro('y',i)}=0,0,{c}{ro('rev',i)}*INDEX({LABR},1,{c}{ro('y',i)})*IF({s['loc']}=1,{P['loc_lab']},1))")
+block("res", "■ 予備費（地方店：賃料・人件費の六本木並みとの差額）", lambda c, i, s: (f"=IF(OR({c}{ro('y',i)}=0,{s['loc']}<>1,{P['loc_res']}<>1),0,"
+      f"{P['rent_m']}*(1-{P['loc_rent']})+MAX(0,{c}{ro('rev',i)}-{P['pct_thr']}/12)*{P['pct_rate']}*(1-{P['loc_rent']})"
+      f"+{c}{ro('rev',i)}*INDEX({LABR},1,{c}{ro('y',i)})*(1-{P['loc_lab']}))"))
 block("dep", "■ 減価償却費（ブラッスリー）", lambda c, i, s: f"=IF({c}{ro('y',i)}=0,0,{s['dep']}/{P['dep_years']}/12)")
 block("cash", "■ 開業時現金支出（ブラッスリー）", lambda c, i, s: f"=IF({c}{ro('n',i)}=1,{s['cash']},0)")
 block("inst", "■ 分割弁済（内装120回＋保証金84回）", lambda c, i, s: (f"=IF(AND({c}{ro('n',i)}>=1,{c}{ro('n',i)}<={P['inst_int_n']}),{P['inst_int']}/{P['inst_int_n']},0)"
@@ -589,7 +615,7 @@ agg("rev", "ブラッスリー売上 計", lambda c, p, m: f"=SUM({RR('rev',c)})
 agg("rev1", "　うち運営1年目店", lambda c, p, m: f"=SUMIF({RR('y',c)},1,{RR('rev',c)})", bold=False)
 agg("rev2", "　うち運営2年目店", lambda c, p, m: f"=SUMIF({RR('y',c)},2,{RR('rev',c)})", bold=False)
 agg("rev3", "　うち運営3年目以降店", lambda c, p, m: f"=SUMIF({RR('y',c)},3,{RR('rev',c)})", bold=False)
-for k, lab in [("pct", "歩合家賃 計"), ("dep", "減価償却費 計（ブラッスリー）"), ("cash", "開業時現金支出 計"), ("inst", "分割弁済 計"), ("instb", "家主の分割払い 月初残高 計"),
+for k, lab in [("pct", "歩合家賃 計"), ("rnt", "地代家賃（固定） 計"), ("lab", "人件費 計"), ("res", "予備費 計（地方店）"), ("dep", "減価償却費 計（ブラッスリー）"), ("cash", "開業時現金支出 計"), ("inst", "分割弁済 計"), ("instb", "家主の分割払い 月初残高 計"),
                ("bk_rev", "ブーランジェリー売上 計"), ("bk_dep", "ブーランジェリー減価償却 計"), ("bk_cash", "ブーランジェリー開業投資 計"),
                ("bk_open", "ブーランジェリー オープンコスト 計"), ("bk_n", "ブーランジェリー 営業店舗数")]:
     agg(k, lab, (lambda k=k: (lambda c, p, m: f"=SUM({RR(k,c)})"))(), M0 if k == "bk_n" else MM)
@@ -616,17 +642,19 @@ L.add("b_n", "ブラッスリー 営業店舗数", lambda c, p, m: f"={A1('open'
 L.add("bk_n", "ブーランジェリー 営業店舗数", lambda c, p, m: f"={A1('bk_n',c)}", M0)
 L.add("b_rev", "ブラッスリー売上", lambda c, p, m: f"={A1('rev',c)}", bold=True)
 L.add("b_cogs", "　売上原価", var("cogs"))
-L.add("b_lab", "　人件費", var("labor"))
+L.add("b_lab", "　人件費", lambda c, p, m: f"={A1('lab',c)}")
 L.add("b_out", "　業務委託費・消耗品他", var("outs"))
 L.add("b_adv", "　広告宣伝費・販売促進費", var("adv"))
 L.add("b_oth", "　その他経費", var("oth"))
 L.add("b_utl", "　水道光熱費", var("util"))
 L.add("b_roy", "　ロイヤリティ", var("roy"))
 L.add("b_ins", "　保険・租税公課", var("ins"))
-L.add("b_rnt", "　地代家賃（固定）", lambda c, p, m: f"={pc('b_n',c)}*{P['rent_m']}")
+L.add("b_rnt", "　地代家賃（固定）", lambda c, p, m: f"={A1('rnt',c)}")
 L.add("b_pct", "　歩合家賃", lambda c, p, m: f"={A1('pct',c)}")
 L.add("b_ffe", "　修繕維持費（FFE）", var("ffe"))
-L.add("b_eb", "ブラッスリー 店舗EBITDA", lambda c, p, m: f"={pc('b_rev',c)}-SUM({c}{L.k['b_cogs']}:{c}{L.k['b_ffe']})", bold=True, fill=FL_T)
+L.add("b_res", "　予備費（地方店の賃料・人件費の差額＝売上下落時のバッファー）", lambda c, p, m: f"={A1('res',c)}")
+L.add("b_eb", "ブラッスリー 店舗EBITDA", lambda c, p, m: f"={pc('b_rev',c)}-SUM({c}{L.k['b_cogs']}:{c}{L.k['b_res']})", bold=True, fill=FL_T)
+L.add("b_ebx", "　参考：予備費を使わない場合の店舗EBITDA", lambda c, p, m: f"={pc('b_eb',c)}+{pc('b_res',c)}")
 L.add("bk_rev", "ブーランジェリー売上", lambda c, p, m: f"={A1('bk_rev',c)}", bold=True)
 L.add("bk_cost", "　ブーランジェリー営業費用（原価・人件費・家賃・ロイヤリティ・その他）",
       lambda c, p, m: f"={pc('bk_rev',c)}*({P['bk_cogs']}+{P['bk_lab']}+{P['bk_rent']}+{P['bk_roy']}+{P['bk_oth']})")
@@ -733,6 +761,7 @@ ann("1_n", "期末 ブラッスリー店舗数", PLs, PLK['b_n'], "end", fmt=M0)
 ann("1_bn", "期末 ブーランジェリー店舗数", PLs, PLK['bk_n'], "end", fmt=M0)
 ann("1_rev", "売上高", PLs, PLK['u1_rev'], bold=True)
 ann("1_eb", "EBITDA（本部費控除後）", PLs, PLK['u1_eb'])
+ann("1_res", "予備費（地方店：売上下落時のバッファー）", PLs, PLK['b_res'])
 ann("1_op", "営業利益", PLs, PLK['u1_op'], bold=True, fill=FL1)
 asec("■ ② オーベルジュ 企画・マネジメントフィー", FL2)
 ann("2_n", "（参考）期末 営業中のオーベルジュ施設数", PLs, PLK['u2_n'], "end", fmt=M0)
@@ -834,6 +863,7 @@ srow("② オーベルジュ 企画・マネジメントフィー", "2_fee")
 srow("③ ティエリーマルクス事業 計", "3_rev", bold=True, fill=FL3)
 ssec("■ 営業利益", FL_S)
 srow("① ブラッスリー（本部費控除後）", "1_op")
+srow("　うち ① 予備費（地方店のバッファー・費用計上済み）", "1_res")
 srow("② オーベルジュ（直接費控除後）", "2_op")
 srow("③ ティエリーマルクス事業 計", "3_op", bold=True, fill=FL3)
 srow("③ 経常利益（家主の分割払い・追加借入の金利控除後）", "3_ord", bold=True)
@@ -858,7 +888,8 @@ notes = [
     "　・① ブラッスリー：六本木ミッドタウン 2026/8/3提出P&L（満年度460百万円、55.5坪・123席、昼4,000円・夜15,000円）、立上り90/98/100%、テラス有無別の季節変動。9店の出店時期は11/29版どおり",
     "　・① 初期投資：1店 約2.4億円（内装・設計1.94億円＋保証金0.39億円＋開業準備・契約金）。うち内装1.00億円（120回）と保証金0.389億円（84回）は家主の分割払い",
     "　・② オーベルジュ：開発資金は投資家にお願いし、WineBankグループは企画・マネジメントフィー（1施設1億円・保守的）を開業の1年前のWineBank決算期に計上",
-    "　・③ 資金：期首現金（払込資本からDESを除いた額、要確認）＋WineBankの現金増資1.5億円の充当。追加借入は初期値0（最低月末残高 約68百万円、2029/12）",
+    "　・③ 資金：期首現金（払込資本からDESを除いた額、要確認）＋WineBankの現金増資1.5億円の充当。追加借入1億円（2029/7、ワイン・美術品在庫の分）。最低月末残高 約26百万円（2028/10）",
+    "　・① 地方店（2号店以降）：料理単価85%・ワイン単価70%（客単価79.75%）、席数を約1.26倍（155席）にして売上は六本木と同額。内装費・保証金は横ばい（面積増はデベロッパー負担）。賃料×0.7・人件費×0.8、差額は予備費として費用計上（経費総額は横ばい＝売上下落時のバッファー）。原価率は六本木と同じ（地方の価格に合わせた食材・ワインを使う前提）",
     "■ 11/29版（HD）からの修正点は『修正点・確認事項』シート",
 ]
 for n in notes:
@@ -888,16 +919,18 @@ r = table_(3, "■ 修正点（リカバリープラン：WineBank＋ティエ�
     (1, "対象範囲", "アピシウス（④）とHD連結を外し、ティエリーマルクス事業（ブラッスリー＋オーベルジュ）に絞った", "アピシウスは今回の計画・評価に含めない（将来の合流はAppendix）"),
     (2, "オーベルジュの扱い", "開発・分譲・建設資金借入・運営を連結から外し、企画・マネジメントフィー（1施設1億円、直接費10%）のみ計上。施設の収支は【参考・連結外】シートとして残した", "開発資金は投資家にお願いする（11/29決定）。フィーは保守的に1施設1億円"),
     (3, "フィーの計上時期", "開業の1年前のWineBank決算期に月割り：余市（2030/7開業）→29/9期、軽井沢or熱海（2031/7）→30/9期、京都or箱根（2032/3）→31/9期", "11/29 中野指示（1年前倒し）"),
-    (4, "資金", "期首現金400（WineBank 2億＋第三者割当2億）とシリーズA 5億円（2028/10）を、期首現金111.4（要確認）＋WineBankの現金増資1.5億円（2027/4充当）に変更。追加借入は入力欄を設け初期値0（この前提では不要）", "TMは株式交付で取得（81.3%）。現金の増資は1.5億円に絞る"),
+    (4, "資金", "期首現金400（WineBank 2億＋第三者割当2億）とシリーズA 5億円（2028/10）を、期首現金111.4（要確認）＋WineBankの現金増資1.5億円（2027/4充当）に変更。追加借入は1億円（2029/7、12/4にワイン・美術品在庫を戻したため）", "TMは株式交付で取得（81.3%）。現金の増資は1.5億円に絞る"),
     (5, "家主の分割払いの金利", "分割払いの月初残高×3%を支払利息として追加（11/29版は元本の弁済のみ）", "リカバリープランの当期純利益の前提と合わせた"),
     (6, "WineBank決算期への組替え", "年次集計・サマリーに、9月決算（27/9期〜31/9期）の組替えを追加", "WineBank連結に取り込むため（v2.8への依頼事項②）"),
     (7, "持分", "WineBankの持分81.3%（外部株主18.7%は交換義務なし・残る前提）を前提条件に追加。参考行でWineBank帰属の経常利益を表示", "11/29 株主名簿・資本政策"),
     (8, "客単価", "前提の注記に客単価 昼4,000円・夜15,000円を明記（満年度売上460百万円は変更なし）", "3案比較の修正（夜15,000円）"),
+    (9, "地方店の前提（12/2追加）", "2号店以降は料理単価85%・ワイン単価70%（客単価79.75%）、席数123→155席で売上は六本木と同額。内装・保証金は横ばい。賃料×0.7・人件費×0.8とし、差額を予備費として計上（売上・原価・販管費総額は変更なし）", "戸髙さんご指摘（地方は客単価が下がる）"),
+    (10, "ワイン・美術品在庫／地方店売上の感応度（12/4追加）", "10/29版にあった初期投資のワイン・美術品在庫（1号店50、2号店以降10百万円）を戻した（償却なし、開業時の現金支出）。資金不足に対し追加借入1億円（2029/7）。前提条件に「地方店の満年度売上（六本木比）」を追加（初期値100%）", "戸髙さんご指摘（在庫の計上漏れ、地方店の売上水準）"),
 ])
 r = table_(r, "■ ダブルチェックをお願いしたい点（優先順）", ["No", "項目", "内容", "対応案"], [
     (1, "期首現金（2027年4月初）", "払込資本146.4百万円（12/15増資・2月末P3払込後）からDES 35.0百万円を除いた111.4百万円で仮置き。開業前の支出（設計・契約金・人件費等）は未控除", "2027年3月末の見込み残高に差し替え"),
     (2, "WineBankからの資金1.5億円の形態", "増資か貸付か。増資の場合はWineBankの持分が81.3%から上がる（外部株主が応じない場合）", "形態を決めて持分・利息を反映"),
-    (3, "追加借入の要否", "追加借入なしで最低月末現金残高は約68百万円（2029年12月、4号店の開業月）。期首現金が約0.7億円以上少ない、または開業前費用が上振れすると不足する。バリュエーションでは保守的に3.4億円を控除している", "期首現金を確定させたうえで、必要なら前提条件の追加借入（金額・月・金利）に入力"),
+    (3, "追加借入の要否", "ワイン・美術品在庫を戻した12/4版は、追加借入1億円（2029/7）で最低月末現金残高 約26百万円（2028/10）。地方店の売上が六本木の80%だと2032/3に▲37百万円で、さらに約0.5億円が必要。バリュエーションでは保守的に3.4億円を控除", "期首現金・地方店の売上水準を確定させて金額・時期を決める"),
     (4, "フィーの計上会社", "企画・マネジメントフィーをWineBankとBrasserie Thierry Marxのどちらで受けるか（81.3%か100%か）", "契約の当事者を決める"),
     (5, "本部費・経営指導料", "本部費（年15→55百万円）にWineBankへの経営指導料・コンサル料が含まれる場合、WineBank連結では消去が必要", "内訳を確認"),
     (6, "季節変動", "六本木（テラス有）と2号店以降（テラス無）の指数。年額は満年度に正規化", "実績が出たら差し替え"),
