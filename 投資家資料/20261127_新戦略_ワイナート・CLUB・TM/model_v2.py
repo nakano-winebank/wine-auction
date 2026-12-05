@@ -1,13 +1,20 @@
 # -*- coding: utf-8 -*-
 """3案比較 v2（2026/11/29）のモデル。TMは11/29のフレンチイノベーティブHD 5か年計画（ブラッスリー9店）に更新。
-単位：百万円（WB期＝10月〜翌9月）。オーベルジュはベースに含めず、上振れオプションとして別掲。"""
+単位：百万円（WB期＝10月〜翌9月）。オーベルジュはベースに含めず、上振れオプションとして別掲。
+12/5更新：TMは12/4 v2（地方店ひらまつ水準・136席、戸髙さん確認済み）、ワイナートは12/4のFIX版（戸髙さん確認済み）に差し替え。
+旧版（11/29のTM・ワイナートの仮置き）に戻すときは TM_JSON と WIN_FIX を下の行で切り替える。"""
 import json, os, collections
 import build_upside as U
 import build_chokuei as C
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 YRS = [2027, 2028, 2029, 2030, 2031]
-J = json.load(open(os.path.join(HERE, "tm_hd_plan_20261129.json"), encoding="utf-8"))
+TM_JSON = "tm_hd_plan_20261204v2.json"     # 旧：tm_hd_plan_20261129.json
+WIN_FIX = True                              # False で旧ワイナート（3案比較の③の仮置き）
+J = json.load(open(os.path.join(HERE, TM_JSON), encoding="utf-8"))
+# ワイナート 12/4 FIX版（投資家資料/20261202_ワイナート事業計画、年次集計のWB決算期。①〜④の合計）
+WIN12_R = {2027: 30.61, 2028: 67.77, 2029: 113.54, 2030: 148.67, 2031: 158.62}
+WIN12_O = {2027: -8.03, 2028: -7.14, 2029: 2.36, 2030: 8.05, 2031: 10.53}
 
 def wbfy(key):
     s = collections.defaultdict(float)
@@ -59,6 +66,8 @@ def row(y):
     wb_r, wb_o = C.WB[y][0] - C.TM_CONSULT, C.WB[y][1] - C.TM_CONSULT
     cl_r, cl_o = U.CLUB_R[y], U.CLUB_O[y]
     wi_r, wi_o = U.WIN[y][0] + U.SYN_R[y] + WEC_R[y], U.WIN[y][1] + U.SYN_O[y] + WEC_O[y]
+    if WIN_FIX:
+        wi_r, wi_o = WIN12_R[y], WIN12_O[y]
     af_r, af_o = AF_R[y], AF_O[y]
     tm_r, tm_o = BR_R[y], BR_O[y]
     syn = HQ[y] * HQ_SAVE + tm_r * WINE_SYN
@@ -74,7 +83,7 @@ SN = {k: [P[y][k] for y in YRS] for k in P[2027]}
 
 # ── バリュエーション（億円）
 WB_PRE, SH0, RATE = 26.1, 5790, 0.25
-TM_EBITDA31 = 3.978        # FY2031（2031/4〜2032/3）ブラッスリーEBITDA（本部費控除後）
+TM_EBITDA31 = sum(J["br_ebitda"][-12:]) / 100   # FY2031（2031/4〜2032/3）ブラッスリーEBITDA（本部費控除後）。11/29版3.978→12/4 v2 3.945
 INST_31 = inst_bal("2032-03") / 100
 DEPOSIT = 0.39 * 9
 ADD_DEBT = 3.4

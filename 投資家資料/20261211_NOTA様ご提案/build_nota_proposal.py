@@ -16,6 +16,9 @@ argv0 = sys.argv; sys.argv = ["x", TPL, os.path.join(SIMPLE, "model_simple.json"
 exec(src[:src.index("\nNY = 5")]); sys.argv = argv0
 
 IMG = os.path.join(HERE, "img")
+sys.path.insert(0, os.path.join(HERE, "..", "20261127_新戦略_ワイナート・CLUB・TM"))
+import model_v2 as V      # 連結計画・ラウンドの数字（12/5：TM地方店版・ワイナートFIX版）
+VC = os.path.join(HERE, "..", "20261201_ニッセイ様_リカバリープラン差替", "WineBank紹介_p40-45差替_リカバリープラン_20261205.pptx")
 DARK = "1E2228"
 
 
@@ -436,14 +439,99 @@ tb(s, 0.8, 2.05, 8.4, 0.5, "参考資料", size=26, bold=True, color=WHITE)
 tb(s, 0.8, 2.75, 8.4, 0.8, "WineBankの財務（12月2日にお送りした資料）\n事業別損益・貸借対照表とワイン在庫・今後の伸びしろ", size=13, color=SAND, space=1.4)
 notes(s, "ここからは12/2にお送りした財務資料。ご質問があれば。")
 
-# ═══ 14〜16. 財務資料（送付版をそのまま結合） ═══
+# ═══ 16〜18. 財務資料（送付版を結合。伸びしろの数字は最新に更新） ═══
 fin = Presentation(FIN)
-for fs in fin.slides:
+# 12/5：伸びしろ（3枚目）の数字を、TM地方店版・ワイナートFIX版の連結計画に合わせる（12/2送付版から更新）
+FIN_FIX = {"本体の予算（2030年度 売上27億円・営業利益2.4億円）に、新しい柱を加えて売上55億円・営業利益6.3億円へ":
+           f"本体の予算（2030年度 売上27億円・営業利益2.4億円）に、新しい柱を加えて売上{V.SN['rev'][4] / 100:.0f}億円・営業利益{V.SN['op'][4] / 100:.1f}億円へ",
+           "2030年度 売上24.3億円": f"2030年度 売上{V.SN['tm_r'][4] / 100:.1f}億円",
+           "14.4／0.6": f"{V.SN['rev'][0] / 100:.1f}／{V.SN['op'][0] / 100:.1f}",
+           "19.7／1.2": f"{V.SN['rev'][1] / 100:.1f}／{V.SN['op'][1] / 100:.1f}",
+           "30.5／3.6": f"{V.SN['rev'][2] / 100:.1f}／{V.SN['op'][2] / 100:.1f}",
+           "42.1／4.9": f"{V.SN['rev'][3] / 100:.1f}／{V.SN['op'][3] / 100:.1f}",
+           "54.9／6.3": f"{V.SN['rev'][4] / 100:.1f}／{V.SN['op'][4] / 100:.1f}"}
+for i, fs in enumerate(fin.slides):
     s = blank()
     for el in fs.shapes._spTree.iterchildren():
         if el.tag.endswith("}nvGrpSpPr") or el.tag.endswith("}grpSpPr"):
             continue
         s.shapes._spTree.append(copy.deepcopy(el))
+    if i == 2:
+        for t in s._element.iter(A + "t"):
+            if t.text in FIN_FIX:
+                t.text = FIN_FIX[t.text]
+        notes(s, "12/2にお送りした資料から、ティエリーマルクスの地方店の売上（ひらまつ水準）とワイナートの計画を最新版に更新。利益はほぼ同じで、売上は下がった（31/9期 連結55→48億円）。")
+
+# ═══ Appendix：ティエリーマルクス事業（VCと協議中の計画） ═══
+s = blank()
+rect(s, 0, 0, 10, 5.625, fill=NAVY2)
+tb(s, 0.8, 1.85, 8.4, 0.5, "Appendix", size=26, bold=True, color=WHITE)
+tb(s, 0.8, 2.55, 8.4, 1.1, "ティエリーマルクス事業と今回のラウンド\n（現在、VCの皆様と協議中の計画。2026年12月4日の最新版）", size=13, color=SAND, space=1.4)
+notes(s, "ここからは、現在VCと協議しているティエリーマルクスを含めた計画。ティエリーマルクスを含めるかどうかで、評価の基準が変わる。")
+
+# 評価の考え方（NOT A HOTEL様向け）
+XCH_POST = V.PX * (V.SH0 + V.XCH_SH) / 1e4      # ティエリーマルクスを取り込んだポスト（VCの現金1.5億円を除く）
+s = new_slide("評価の考え方：ティエリーマルクスを含めるか、含めないか", "ティエリーマルクスを含める場合は、取り込んだ後のポスト（VCの現金1.5億円を除く）が基準です", band_size=12)
+CASES = [("A", "ティエリーマルクスを含める", f"{XCH_POST:.1f}", "億円",
+          [f"WineBank単体 {V.WB_PRE:.1f}億円（前回2026年1月のポスト）",
+           f"＋ティエリーマルクス持分の上乗せ {V.PRE - V.WB_PRE:.1f}億円（持分81.3%の評価{V.TM_V:.1f}〜{V.TM_V_LAST:.1f}億円−取得対価{V.BUY:.2f}億円）",
+           f"＝プレ {V.PRE:.1f}億円（1株{V.PX}万円×{V.SH0:,}株、潜在株込み）",
+           f"＋株式交付 {V.XCH_SH}株（{V.BUY:.2f}億円）でティエリーマルクス運営会社の81.3%を取得",
+           f"＝ポスト {XCH_POST:.1f}億円（{V.SH0 + V.XCH_SH:,}株）。VCの現金の増資（{V.RAISE:.1f}億円・{V.CASH_SH}株）は含めない"], COPPER),
+         ("B", "ティエリーマルクスを含めない", f"{V.WB_PRE:.1f}", "億円",
+          ["WineBank単体。前回のラウンド（2026年1月、1株45万円）のポストバリュー",
+           "ティエリーマルクス・ワイナート・新CLUBの計画は含まない",
+           "参考資料の財務（事業別損益・貸借対照表）の範囲",
+           "ティエリーマルクスは、別途ご相談（現在の株主のまま）"], NAVY2)]
+for k, (tag, head, val, unit, lines, fill) in enumerate(CASES):
+    x = 0.55 + k * 4.55
+    hb = rect(s, x, 1.28, 4.35, 0.50, fill=fill)
+    boxtext(hb, [[(f"ケース{tag}　", {"sz": 10}), (head, {"sz": 12, "b": True})]], color=WHITE)
+    rect(s, x, 1.78, 4.35, 2.85, fill=CARD)
+    tb(s, x + 0.2, 1.88, 4.0, 0.6, [[("評価の基準　", {"sz": 10, "c": GREY}), (val, {"sz": 26, "b": True, "c": fill}), (" " + unit, {"sz": 11, "b": True, "c": fill})]])
+    tb(s, x + 0.2, 2.58, 4.0, 2.0, [[("・" + t, {})] for t in lines], size=8.5, color=NAVY, space=1.3)
+tb(s, 0.55, 4.70, 8.9, 0.25, "どちらのケースでも、資本のかたち（50%／50%・66%／34%・100%）はご相談させてください。次のページから、VCの皆様と協議中の計画です。",
+   size=9, color=NAVY)
+src(s, "1株47万円・株式交付436株・現金の増資319株は、VCの皆様と協議中の条件（未確定）。ティエリーマルクス持分の評価は、2031年度EBITDA×5倍から家主の分割払い残等を控除して割り戻した額〜直近の第三者価格（1株16万円）。")
+notes(s, f"ティエリーマルクスを含めるなら、取り込んだ後のポスト{XCH_POST:.1f}億円（VCの現金1.5億円は除く）が基準。含めないなら前回ラウンドの{V.WB_PRE:.1f}億円が基準。"
+         "価格の目線はお送りしたメッセージのとおり、ここからのご相談。")
+
+# 40〜43ページ（会社紹介・投資家様向け、12/5にTM地方店版・ワイナートFIX版で更新）を結合
+from io import BytesIO
+from pptx.parts.chart import ChartPart
+from pptx.parts.embeddedpackage import EmbeddedXlsxPart
+RNS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+vc = Presentation(VC)
+for fs in list(vc.slides)[:4]:
+    s = blank()
+    rmap = {}
+    for r in fs.part.rels.values():
+        kind = r.reltype.split("/")[-1]
+        if kind == "image":
+            _, rid = s.part.get_or_add_image_part(BytesIO(r.target_part.blob))
+            rmap[r.rId] = rid
+        elif kind == "chart":
+            src_c = r.target_part
+            cp = ChartPart.load(pr.part.package.next_partname("/ppt/charts/chart%d.xml"), src_c.content_type, pr.part.package, src_c.blob)
+            for cr in src_c.rels.values():
+                xp = EmbeddedXlsxPart.new(cr.target_part.blob, pr.part.package)
+                new = cp.relate_to(xp, cr.reltype)
+                for ed in cp._element.iter("{http://schemas.openxmlformats.org/drawingml/2006/chart}externalData"):
+                    if ed.get(f"{{{RNS}}}id") == cr.rId:
+                        ed.set(f"{{{RNS}}}id", new)
+            rmap[r.rId] = s.part.relate_to(cp, r.reltype)
+    for el in fs.shapes._spTree.iterchildren():
+        if el.tag.endswith("}nvGrpSpPr") or el.tag.endswith("}grpSpPr"):
+            continue
+        ne = copy.deepcopy(el)
+        for node in ne.iter():
+            for att in ("embed", "id", "link"):
+                key = f"{{{RNS}}}{att}"
+                if node.get(key) in rmap:
+                    node.set(key, rmap[node.get(key)])
+        s.shapes._spTree.append(ne)
+    if fs.has_notes_slide:
+        notes(s, "会社紹介（投資家様）p.40〜43と同じ内容。" + fs.notes_slide.notes_text_frame.text)
 
 lst = pr.slides._sldIdLst
 for el in list(lst)[:N_ORIG]:
