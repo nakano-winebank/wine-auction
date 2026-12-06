@@ -8,7 +8,13 @@ from pptx import Presentation
 
 USER, MINE, OUT = sys.argv[1:4]
 U_FROM, U_TO = 6, 11          # 差し替える中野さん版のページ（1始まり）
-M_FROM = 7                    # 作り直したページの先頭（build_nota_proposal.py の出力で7枚目＝4つのシナジー）
+M_FROM, M_TO = 7, 13          # 差し込む作り直したページ（build_nota_proposal.py の出力で7＝棲み分け〜13＝目指す数字）
+# 差し替えないページ（STEP等）の文言・数字を、作り直したシナジーに合わせる
+REPL = [("数拠点でダイニングとセラーを試行し", "数拠点でワイン・ウイスキーのセラーを試行し"),
+        ("全ハウスにダイニングとセラー。ワインの購入・保管・ファンド、CLUBの特典をオーナー様に。共同開発の1拠点目の販売",
+         "全ハウスにセラー。ワインの購入・お預かり・ファンド、CLUBの特典をオーナー様に。余市の1拠点目の販売"),
+        ("当社売上 約3.5億円", "当社売上 約2.9億円"), ("当社売上 約13億円", "当社売上 約10億円"),
+        ("当社売上 約32億円", "当社売上 約25億円")]
 A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 RNS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 P = "{http://schemas.openxmlformats.org/presentationml/2006/main}"
@@ -24,7 +30,7 @@ def is_slidenum(el):
 
 PAGENUM = next(copy.deepcopy(e) for e in us[U_FROM - 1].shapes._spTree.iterchildren() if is_slidenum(e))
 new_ids = []
-for k in range(U_TO - U_FROM + 1):
+for k in range(M_TO - M_FROM + 1):
     fs = ms[M_FROM - 1 + k]
     s = u.slides.add_slide(layout)
     for ph in list(s.placeholders):
@@ -48,6 +54,21 @@ for k in range(U_TO - U_FROM + 1):
     if fs.has_notes_slide:
         s.notes_slide.notes_text_frame.text = fs.notes_slide.notes_text_frame.text
     new_ids.append(u.slides._sldIdLst[-1])
+
+hits = 0
+for sl in us[U_TO:]:
+    for sh in sl.shapes:
+        if not sh.has_text_frame:
+            continue
+        for para in sh.text_frame.paragraphs:
+            for a, b in REPL:
+                if a in para.text and para.runs:
+                    full = "".join(r.text for r in para.runs)
+                    para.runs[0].text = full.replace(a, b)
+                    for r in para.runs[1:]:
+                        r.text = ""
+                    hits += 1
+print("replaced", hits, "of", len(REPL))
 
 lst = u.slides._sldIdLst
 ids = list(lst)
