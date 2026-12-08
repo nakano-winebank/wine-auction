@@ -81,6 +81,22 @@ def row(y):
 P = {y: row(y) for y in YRS}
 SN = {k: [P[y][k] for y in YRS] for k in P[2027]}
 
+# ── 12/8 最終版：戸髙さんの5か年事業計画（WineBank_5か年事業計画_27-31期.xlsx）の連結の数字で上書きする。
+#    False にすると、上の model_v2 の計算（12/5版）に戻る。
+FINAL = True
+F = json.load(open(os.path.join(HERE, "plan_final_20261208.json"), encoding="utf-8"))
+WB_NI_FINAL = F["wb_ni"]
+CLUB_STORES, CLUB_MEMBERS = F["club_stores"], F["club_members"]
+if FINAL:
+    SN.update(wb_r=[a + b for a, b in zip(F["wb_rev"], F["elim_rev"])], wb_o=F["wb_op"],
+              cl_r=F["cl_rev"], cl_o=F["cl_op"], wi_r=F["wi_rev"], wi_o=F["wi_op"],
+              tm_r=F["br_rev"], tm_o=F["br_op"], af_r=F["af_rev"], af_o=F["af_op"], syn=F["syn"],
+              rev=F["rev"], op=F["op"], pre=F["pre"], nci=F["nci"], ni=F["ni"])
+    for i, y in enumerate(YRS):
+        P[y].update({k: SN[k][i] for k in SN})
+    _chk = [round(SN["wb_r"][i] + SN["cl_r"][i] + SN["wi_r"][i] + SN["tm_r"][i] + SN["af_r"][i] - SN["rev"][i], 1) for i in range(5)]
+    assert all(abs(c) < 0.2 for c in _chk), _chk
+
 # ── バリュエーション（億円）
 WB_PRE, SH0, RATE = 26.1, 5790, 0.25
 TM_EBITDA31 = sum(J["br_ebitda"][-12:]) / 100   # FY2031（2031/4〜2032/3）ブラッスリーEBITDA（本部費控除後）。11/29版3.978→12/4 v2 3.945
