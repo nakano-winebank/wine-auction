@@ -104,6 +104,12 @@ def key_numbers(doc):
 
 # ═══════════ 1. 内部用 v3.8 ═══════════
 doc = load(SRC)
+# 12/8 中野さん：グループ経営指導料は27/9期だけ2,000万円、28/9期以降は8,000万円
+pz = doc.Sheets.getByName("前提")
+assert pz.getCellRangeByName("A11").String.startswith("グループ経営指導料")
+pz.getCellRangeByName("C11").Value = 20000000
+for a in ("D11", "E11", "F11", "G11"):
+    pz.getCellRangeByName(a).Value = 80000000
 doc.calculateAll()
 before = key_numbers(doc)
 print("before n=", len(before), "OP row sample", [v for k, v in before.items() if k[0]=="連結（年次）"][:3])
