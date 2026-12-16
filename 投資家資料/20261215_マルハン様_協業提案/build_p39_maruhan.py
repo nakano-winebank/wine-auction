@@ -41,16 +41,14 @@ tb(s, LX + 0.12, ey + 0.62, LW - 0.24, 0.30,
 Y2 = TOP + 1.82
 head(LX, Y2, LW, "2", "メンバーシップ（WineBank CLUB）")
 rect(s, LX, Y2 + 0.30, LW, 1.18, fill=CARD)
-for k, (rk, amt, mile, fill, fc) in enumerate([("PRESTIGE", "100万円〜", "マイル4%", WHITE, NAVY2),
-                                               ("GOLD", "500万円〜", "マイル5%", BEIGE, NAVY2),
-                                               ("SIGNATURE", "1,000万円〜", "マイル6%", NAVY2, WHITE)]):
+for k, (rk, fill, fc) in enumerate([("Black", NAVY2, WHITE), ("Gold", BEIGE, NAVY2), ("Standard", WHITE, NAVY2)]):
     bx = LX + 0.12 + k * 1.11
-    b = rect(s, bx, Y2 + 0.38, 1.05, 0.44, fill=fill, line=LINE if fill == WHITE else None)
-    boxtext(b, [[(rk, {"b": True, "sz": 7.6, "c": COPPER if k == 2 else fc})], [(amt + "・" + mile, {"sz": 5.8, "c": fc})]], size=7, color=fc)
-tb(s, LX + 0.12, Y2 + 0.88, LW - 0.24, 0.60,
-   [[("SIGNATURE会員の社交場：", {"b": True, "c": COPPER}), ("シティクラブのように会員同士が交流できる場に", {})],
-    [("専門誌で裾野を広げる：", {"b": True, "c": COPPER}), ("ワイナートの承継で、生産者と愛好家・読者を会員に迎える", {})]],
-   size=6.3, color=NAVY, space=1.15)
+    b = rect(s, bx, Y2 + 0.38, 1.05, 0.40, fill=fill, line=LINE if fill == WHITE else None)
+    boxtext(b, rk, size=9, bold=True, color=COPPER if k == 0 else fc)
+tb(s, LX + 0.12, Y2 + 0.84, LW - 0.24, 0.62,
+   [[("Black会員の社交場：", {"b": True, "c": COPPER}), ("年間1,000万円以上のワインを購入する個人富裕層を対象に、シティクラブのような社交場（コミュニティ）をつくる", {})],
+    [("専門誌で裾野を広げる：", {"b": True, "c": COPPER}), ("ワイン専門誌の出版社の買収で生産者との距離を縮め、愛好家・ユーザーをコミュニティに取り込む", {})]],
+   size=6.2, color=NAVY, space=1.12)
 
 # ── ③ 協業イメージ（右・写真3枚）──
 RX, RW = 4.15, 5.45
@@ -59,7 +57,7 @@ cards = [("lounge_bar.jpg", "都心のメンバーズラウンジ",
           "銀座など都心に、日中はラウンジ・夜はワインバーとして使えるスペースを構築。メンバーシップのランクに応じて利用できる"),
          ("flagship_dining.jpg", "フラッグシップ施設の優待",
           "レストラン・ホテル・クルーザー・ゴルフ・人間ドックなど、両社のフラッグシップ施設で特別な優待を受けられる"),
-         ("makers_dinner.jpg", "体験イベントへの優先案内",
+         ("winery_tour.jpg", "体験イベントへの優先案内",
           "国内外のワイナリーツアー、メーカーズディナー、著名シェフ・ソムリエとのプライベート体験に優先してご案内")]
 CW, GAP = 1.75, 0.10
 for k, (img, h1, body) in enumerate(cards):
@@ -67,7 +65,7 @@ for k, (img, h1, body) in enumerate(cards):
     rect(s, x, TOP + 0.30, CW, 3.00, fill=WHITE, line=LINE)
     s.shapes.add_picture(os.path.join(IMG, img), I(x), I(TOP + 0.30), I(CW), I(1.35))
     nb = rect(s, x + 0.10, TOP + 1.50, 0.28, 0.28, fill=COPPER, line=WHITE, lw=1.5, shape=MSO_SHAPE.OVAL)
-    boxtext(nb, str(k + 1), size=9, bold=True, color=WHITE, margin=0)
+    boxtext(nb, "ⅰⅱⅲ"[k], size=9, bold=True, color=WHITE, margin=0)
     tb(s, x + 0.12, TOP + 1.84, CW - 0.24, 0.22, h1, size=8.2, bold=True, color=NAVY2)
     rect(s, x + 0.12, TOP + 2.10, 0.40, 0.025, fill=COPPER)
     tb(s, x + 0.12, TOP + 2.20, CW - 0.24, 1.05, body, size=7.5, color=NAVY, space=1.35)
@@ -85,7 +83,7 @@ for k, (h1, body) in enumerate([("運営の主体", "どちらが主導し、会
     tb(s, x, BY + 0.07, 2.30, 0.38, [[(f"{k+1}. " + h1, {"b": True, "c": COPPER, "sz": 7.4})], [(body, {"sz": 6.3})]],
        size=6.3, color=NAVY, space=1.1)
 s.notes_slide.notes_text_frame.text = ("2026/12/15 マルハン様面談用に追加（p.39）。ワインマイルの数値はp.34・36と同じ（管理料2.75%、"
-    "1,000万円購入で年6%＝60万マイル、差し引き約3.25%）。会員ランクはp.36と同じPRESTIGE／GOLD／SIGNATURE。写真は会社紹介の既存写真（バー・ダイニング・ティエリーマルクスの料理）で、イメージ。")
+    "1,000万円購入で年6%＝60万マイル、差し引き約3.25%）。WineBank CLUBのランクはBlack／Gold／Standard（面談準備の内容のまま）。写真はバー・ダイニング（会社紹介の既存写真）とブドウ畑（旅のしおり余市より、社外配布前に権利確認）。")
 
 lst = pr.slides._sldIdLst
 for el in list(lst)[:N_ORIG]:
