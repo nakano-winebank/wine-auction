@@ -30,12 +30,12 @@ def score_deal(d, p):
     full = p["price_vs_net_assets"]["points"]
     if price is not None and na:
         r = price / na
-        s["純資産比"] = full if r <= 1.0 else 15 if r <= 1.5 else 7 if r <= 2.5 else 0
+        s["純資産比"] = round(full * (1.0 if r <= 1.0 else 0.6 if r <= 1.5 else 0.28 if r <= 2.5 else 0))
         why.append(f"価格は純資産の{r:.1f}倍") if r <= 1.5 else flags.append(f"価格が純資産の{r:.1f}倍")
     elif na and price is None:
-        s["純資産比"] = 12; why.append(f"純資産{na:,.0f}百万円・価格は交渉余地")
+        s["純資産比"] = round(full * 0.48); why.append(f"純資産{na:,.0f}百万円・価格は交渉余地")
     else:
-        s["純資産比"] = 5
+        s["純資産比"] = round(full * 0.2)
 
     earn = d.get("ebitda") if d.get("ebitda") is not None else d.get("op")
     full = p["price_vs_ebitda"]["points"]
@@ -43,19 +43,18 @@ def score_deal(d, p):
         s["利益倍率"] = 0; flags.append("赤字・利益ほぼゼロ")
     elif earn is not None and price is not None:
         m = price / earn
-        s["利益倍率"] = full if m <= 3 else 10 if m <= 5 else 5 if m <= 8 else 0
+        s["利益倍率"] = round(full * (1.0 if m <= 3 else 0.67 if m <= 5 else 0.33 if m <= 8 else 0))
         if m > 8:
             flags.append(f"利益の{m:.0f}倍と割高")
     else:
-        s["利益倍率"] = 6
+        s["利益倍率"] = round(full * 0.4)
 
     min_e = p["profitability"]["min_ebitda"]
-    s["収益性"] = p["profitability"]["points"] if earn is not None and earn >= min_e else 2 if earn is None else 0
     if earn is not None and 0 < earn < min_e:
         flags.append("利益規模が小さい")
     if price is not None and price > p["budget_max"]:
-        flags.append("予算上限超え")
-        s["収益性"] = 0
+        flags.append(f"予算{p['budget_max'] // 100}億円超え")
+        s["予算超過"] = -p.get("budget_penalty", 0)
 
     syn = p["synergy"]
     text = d["title"] + d.get("note", "")
@@ -114,24 +113,24 @@ def main():
     ws.freeze_panes = "D2"
 
     ws2 = wb.create_sheet("点数の内訳")
-    keys = list(rows[0]["parts"].keys())
+    keys = ["業種", "地域", "純資産比", "利益倍率", "シナジー", "予算超過"]
     ws2.append(["案件", "合計"] + keys)
     for c in ws2[1]:
         c.font, c.fill = head, fill
     for r in rows:
-        ws2.append([r["title"], r["score"]] + [r["parts"][k] for k in keys])
+        ws2.append([r["title"], r["score"]] + [r["parts"].get(k, 0) for k in keys])
     ws2.column_dimensions["A"].width = 44
 
     ws3 = wb.create_sheet("買収基準")
     ws3.append(["項目", "配点", "考え方"])
     for c in ws3[1]:
         c.font, c.fill = head, fill
-    ws3.append(["業種", p["domain"]["core"]["points"], "本業（" + "・".join(p["domain"]["core"]["cats"]) + "）は満点、隣接は" + str(p["domain"]["adjacent"]["points"]) + "点、本業外は0点"])
-    ws3.append(["地域", p["region"]["points"], "関東を満点、北海道0.8、関西・東海0.7、その他は割引"])
-    ws3.append(["純資産比", p["price_vs_net_assets"]["points"], "価格÷純資産が1倍以下で満点（原則01）"])
-    ws3.append(["利益倍率", p["price_vs_ebitda"]["points"], "価格÷EBITDA（なければ営業利益）が3倍以下で満点"])
-    ws3.append(["収益性", p["profitability"]["points"], f"EBITDA {p['profitability']['min_ebitda']}百万円以上。予算{p['budget_max']}百万円超は0点"])
-    ws3.append(["シナジー", p["synergy"]["points"], "ワイン・醸造は満点、宿泊・温浴・仕出し・宴会は6点、ギフト・卸・百貨店は4点など"])
+    ws3.append(["純資産比", p["price_vs_net_assets"]["points"], "価格÷純資産が1倍以下で満点（原則01）。1.5倍以下6割、2.5倍以下3割"])
+    ws3.append(["利益倍率", p["price_vs_ebitda"]["points"], "価格÷EBITDA（なければ営業利益）が3倍以下で満点。5倍以下7割、8倍以下3割"])
+    ws3.append(["業種", p["domain"]["core"]["points"], "本業（" + "・".join(p["domain"]["core"]["cats"]) + "）は満点、隣接は" + str(p["domain"]["adjacent"]["points"]) + "点、本業外は0点（原則04）"])
+    ws3.append(["シナジー", p["synergy"]["points"], "ワイン・醸造は満点、酒類16点、宿泊・温浴・仕出し・宴会12点、ギフト・卸・百貨店8点など"])
+    ws3.append(["地域", p["region"]["points"], "関東・北海道を満点、関西・東海0.7、その他は割引"])
+    ws3.append(["予算超過", -p.get("budget_penalty", 0), f"希望価格が{p['budget_max'] // 100}億円を超えると減点。EBITDA{p['profitability']['min_ebitda']}百万円未満は気になる点に表示"])
     ws3.column_dimensions["C"].width = 80
     wb.save(out_dir / "REINS試作_案件ランキング.xlsx")
     (out_dir / "ranking.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1))
