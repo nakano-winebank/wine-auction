@@ -123,7 +123,7 @@ def main():
     rows = []
     for d in data["deals"]:
         total, parts, why, flags, status = score_deal(d, p)
-        rows.append({**d, "score": total, "parts": parts, "why": "・".join(why), "flags": "・".join(flags), "status": status, "next": next_step(d, status)})
+        rows.append({**d, "score": total, "parts": parts, "why": "／".join(why), "flags": "／".join(flags), "status": status, "next": next_step(d, status)})
     rows.sort(key=lambda r: -r["score"])
     out_dir.mkdir(parents=True, exist_ok=True)
 
