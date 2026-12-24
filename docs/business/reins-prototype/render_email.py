@@ -2,7 +2,7 @@
 
 使い方:
   python3 render_email.py <ranking.json> <出力フォルダ> --period "12/19〜12/21" \
-      [--excluded "除外の説明"] [--forwarded "adval.jp 2件"] [--top 10]
+      [--excluded "除外の説明"] [--inboxes "wine-bank 5件・adval 12件・gmail 3件"] [--top 10]
 出力: email.html（htmlBody 用）と email.txt（body 用）
 """
 import argparse
@@ -89,7 +89,7 @@ def build(rows, period, excluded, forwarded, top):
     hot = [r for r in shown if r["score"] >= 60]
     head = f'<div style="{BASE}font-size:14px;margin:0 0 10px 0;">対象：{esc(period)}　新着<b>{len(rows)}件</b>'
     if forwarded:
-        head += f"（転送分 {esc(forwarded)}）"
+        head += f"（受信箱別 {esc(forwarded)}）"
     head += "</div>"
     if hot:
         items = "".join(
@@ -108,7 +108,7 @@ def build(rows, period, excluded, forwarded, top):
     foot += "点数は profile.json（買収基準v2・点検v3）による機械的な評価です。</div>"
     body = f'<div style="{BASE}max-width:600px;margin:0 auto;font-size:14px;line-height:1.6;">{head}{note}{cards}{foot}</div>'
 
-    txt = [f"対象：{period}　新着{len(rows)}件" + (f"（転送分 {forwarded}）" if forwarded else ""), ""]
+    txt = [f"対象：{period}　新着{len(rows)}件" + (f"（受信箱別 {forwarded}）" if forwarded else ""), ""]
     if hot:
         txt += ["★ 特に注目"] + [f"・{r['title']}（{r['score']}点）" for r in hot] + [""]
     for i, r in enumerate(shown, 1):
@@ -134,7 +134,7 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--period", required=True)
     ap.add_argument("--excluded", default="")
-    ap.add_argument("--forwarded", default="")
+    ap.add_argument("--inboxes", "--forwarded", dest="forwarded", default="")
     ap.add_argument("--top", type=int, default=10)
     a = ap.parse_args()
     rows = json.loads(Path(a.ranking).read_text())

@@ -11,7 +11,7 @@
 ## 実行
 ```
 python3 score.py <deals.json> <出力フォルダ>
-python3 render_email.py <出力フォルダ>/ranking.json <メール出力フォルダ> --period "12/19〜12/21" [--excluded "…"] [--forwarded "…"] [--top 10]
+python3 render_email.py <出力フォルダ>/ranking.json <メール出力フォルダ> --period "12/19〜12/21" [--excluded "…"] [--inboxes "wine-bank 5件・adval 12件・gmail 3件"] [--top 10]
 ```
 メール本文は1案件1枚のカード型（スマホ幅で縦に読める）。各カードに点数・確認状況・数字4つ（売上／利益／純資産／希望価格）・評価・注意・次の一手・元メールへのボタンを並べる。案件の `url` に Gmail の viewUrl を入れておくと、ボタンがその元メールに飛ぶ。
 
