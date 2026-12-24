@@ -54,7 +54,9 @@ def score_deal(d, p):
     price, na = d.get("price"), d.get("na")
     qflags, status, uncertain_price = check_flags(d, price)
     full = p["price_vs_net_assets"]["points"]
-    if price is not None and na:
+    if na is not None and na <= 0:
+        s["純資産比"] = 0; flags.append("債務超過（純資産がゼロ以下）")
+    elif price is not None and na:
         r = price / na
         ratio = 1.0 if r <= 1.0 else 0.6 if r <= 1.5 else 0.28 if r <= 2.5 else 0
         if uncertain_price:
