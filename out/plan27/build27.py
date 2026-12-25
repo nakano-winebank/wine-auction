@@ -5,6 +5,7 @@
 import sys; sys.path.insert(0, '.')
 from fy26 import PL as P26, SALES as S26, SGA as G26, SGA_MAP, BS as B26
 from todaka27 import TODAKA_MM as TM, TODAKA_SGA as TS
+import openpyxl, openpyxl.utils, openpyxl.worksheet.properties
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter as CL
@@ -418,5 +419,13 @@ order = ['前提', '月次PL', '26-9期比較', '月次資金繰り', '期首BS(
 wb._sheets = [wb[n] for n in order]
 for ws in wb.worksheets:
     ws.sheet_view.showGridLines = False
+    # 数字が「###」にならないよう、狭い列を広げる（余白用のA列は除く）
+    for col in range(2, ws.max_column + 1):
+        d = ws.column_dimensions[openpyxl.utils.get_column_letter(col)]
+        if (d.width or 0) < 15.5: d.width = 15.5
+    # 印刷は横向き・横1ページに収める
+    ws.page_setup.orientation = 'landscape'; ws.page_setup.paperSize = 8
+    ws.page_setup.fitToWidth = 1; ws.page_setup.fitToHeight = 0
+    ws.sheet_properties.pageSetUpPr = openpyxl.worksheet.properties.PageSetupProperties(fitToPage=True)
 wb.save(OUT)
 print('saved', OUT)
